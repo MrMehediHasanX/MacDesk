@@ -1,0 +1,806 @@
+<Window x:Class="MacDesk.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MacDesk"
+        Width="{x:Static SystemParameters.PrimaryScreenWidth}"
+        Height="36"
+        Left="0"
+        Top="0"
+        FontFamily="Segoe UI Variable, Segoe UI"
+        FontSize="13"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        AllowsTransparency="True"
+        Background="Transparent">
+    <Window.Resources>
+        <Style x:Key="BarButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Margin" Value="0,0,2,0" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource BarForegroundBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="ButtonSurface"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6">
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonSurface"
+                                        Property="Background"
+                                        Value="{DynamicResource ButtonHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonSurface"
+                                        Property="Background"
+                                        Value="{DynamicResource ButtonActiveBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="StatusButtonStyle"
+               TargetType="{x:Type Button}"
+               BasedOn="{StaticResource BarButtonStyle}">
+            <Setter Property="Padding" Value="8,0" />
+        </Style>
+        <Style x:Key="ControlActionStyle" TargetType="{x:Type Button}">
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="Foreground" Value="{DynamicResource ControlCenterForegroundBrush}" />
+            <Setter Property="Background" Value="{DynamicResource ControlCenterCardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlCenterBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="ActionSurface"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="14">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ActionSurface"
+                                        Property="Background"
+                                        Value="{DynamicResource ControlCenterHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <ContextMenu x:Key="BrandMenu"
+                     Background="{DynamicResource BarBackgroundBrush}"
+                     Foreground="{DynamicResource BarForegroundBrush}"
+                     BorderBrush="{DynamicResource BarBorderBrush}">
+            <MenuItem Header="Quit MacDesk" Click="Quit_Click" />
+        </ContextMenu>
+    </Window.Resources>
+    <Border BorderThickness="0,0,0,1"
+            Background="{DynamicResource BarBackgroundBrush}"
+            BorderBrush="{DynamicResource BarBorderBrush}">
+        <Border.Effect>
+            <DropShadowEffect Color="{DynamicResource BarShadowColor}"
+                              BlurRadius="3"
+                              ShadowDepth="1"
+                              Direction="90"
+                              Opacity="{DynamicResource BarShadowOpacity}"
+                              RenderingBias="Performance" />
+        </Border.Effect>
+        <Grid Margin="12,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center">
+                <Button x:Name="BrandButton"
+                        Padding="9,0"
+                        Style="{StaticResource BarButtonStyle}"
+                        ContextMenu="{StaticResource BrandMenu}"
+                        Click="BrandButton_Click"
+                        ToolTip="MacDesk Menu">
+                    <Viewbox Width="15" Height="15" Stretch="Fill">
+                        <Canvas Width="16" Height="16">
+                            <Rectangle Canvas.Left="1.5"
+                                       Canvas.Top="1.5"
+                                       Width="13"
+                                       Height="13"
+                                       RadiusX="3.5"
+                                       RadiusY="3.5"
+                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                       StrokeThickness="1.5" />
+                            <Path Data="M4.5,11 L4.5,5 L8,8.75 L11.5,5 L11.5,11"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                  StrokeThickness="1.5"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round" />
+                        </Canvas>
+                    </Viewbox>
+                </Button>
+                <Button x:Name="ActiveAppButton"
+                        Style="{StaticResource BarButtonStyle}"
+                        FontWeight="Bold">
+                    <TextBlock x:Name="ActiveAppText"
+                               Text="MacDesk"
+                               FontWeight="Bold" />
+                </Button>
+                <Button Content="File" Style="{StaticResource BarButtonStyle}" />
+                <Button Content="Edit" Style="{StaticResource BarButtonStyle}" />
+                <Button Content="View" Style="{StaticResource BarButtonStyle}" />
+                <Button Content="Window" Style="{StaticResource BarButtonStyle}" />
+                <Button Content="Help"
+                        Margin="0"
+                        Style="{StaticResource BarButtonStyle}" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center">
+                <Button Style="{StaticResource StatusButtonStyle}" ToolTip="Sound">
+                    <Viewbox Width="15" Height="15" Stretch="Fill">
+                        <Canvas Width="16" Height="16">
+                            <Path Data="M2.5,6.2 H5.1 L8.5,3.3 V12.7 L5.1,9.8 H2.5 C1.95,9.8 1.5,9.35 1.5,8.8 V7.2 C1.5,6.65 1.95,6.2 2.5,6.2 Z"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                  StrokeThickness="1.35"
+                                  StrokeLineJoin="Round" />
+                            <Path Data="M11,5.6 C11.75,6.25 12.2,7.08 12.2,8 C12.2,8.92 11.75,9.75 11,10.4"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                  StrokeThickness="1.35"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" />
+                            <Path Data="M13,3.9 C14.2,4.95 14.9,6.4 14.9,8 C14.9,9.6 14.2,11.05 13,12.1"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                  StrokeThickness="1.35"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" />
+                        </Canvas>
+                    </Viewbox>
+                </Button>
+
+                <Button x:Name="BatteryButton"
+                        Style="{StaticResource StatusButtonStyle}"
+                        ToolTip="Battery status">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="BatteryPercentText"
+                                   Margin="0,0,4,0"
+                                   VerticalAlignment="Center"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Opacity="0.85"
+                                   Text="--%" />
+                        <Viewbox Width="21" Height="13" Stretch="Fill">
+                            <Canvas Width="22" Height="14">
+                                <Rectangle Canvas.Left="1"
+                                           Canvas.Top="2"
+                                           Width="17.5"
+                                           Height="10"
+                                           RadiusX="2.5"
+                                           RadiusY="2.5"
+                                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                           StrokeThickness="1.3" />
+                                <Rectangle x:Name="BatteryLevelShape"
+                                           Canvas.Left="2.8"
+                                           Canvas.Top="3.8"
+                                           Width="13.2"
+                                           Height="6.4"
+                                           RadiusX="1.2"
+                                           RadiusY="1.2"
+                                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                                <Line X1="20"
+                                      Y1="5.3"
+                                      X2="20"
+                                      Y2="8.7"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                      StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" />
+                            </Canvas>
+                        </Viewbox>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="WifiButton"
+                        Style="{StaticResource StatusButtonStyle}"
+                        ToolTip="Wi-Fi status"
+                        Click="WifiButton_Click">
+                    <Viewbox Width="16" Height="14" Stretch="Fill">
+                        <Canvas Width="16" Height="14">
+                            <Path Data="M1.5,4.7 C5.1,1.6 10.9,1.6 14.5,4.7"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                  StrokeThickness="1.4"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" />
+                            <Path Data="M3.9,7.3 C6.2,5.3 9.8,5.3 12.1,7.3"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                  StrokeThickness="1.4"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" />
+                            <Path Data="M6.3,9.9 C7.3,9.1 8.7,9.1 9.7,9.9"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                  StrokeThickness="1.4"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" />
+                            <Ellipse Canvas.Left="6.95"
+                                     Canvas.Top="10.95"
+                                     Width="2.1"
+                                     Height="2.1"
+                                     Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                        </Canvas>
+                    </Viewbox>
+                </Button>
+
+                <Button Style="{StaticResource StatusButtonStyle}" ToolTip="Search">
+                    <Viewbox Width="14" Height="14" Stretch="Fill">
+                        <Canvas Width="16" Height="16">
+                            <Ellipse Canvas.Left="2.4"
+                                     Canvas.Top="2.4"
+                                     Width="9.2"
+                                     Height="9.2"
+                                     Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                     StrokeThickness="1.45" />
+                            <Line X1="10.5"
+                                  Y1="10.5"
+                                  X2="13.8"
+                                  Y2="13.8"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                  StrokeThickness="1.45"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" />
+                        </Canvas>
+                    </Viewbox>
+                </Button>
+
+                <Button x:Name="ControlCenterButton"
+                        Style="{StaticResource StatusButtonStyle}"
+                        ToolTip="Control Center"
+                        Click="ControlCenterButton_Click">
+                    <Viewbox Width="15" Height="14" Stretch="Fill">
+                        <Canvas Width="16" Height="14">
+                            <Rectangle Canvas.Left="1.5"
+                                       Canvas.Top="1.5"
+                                       Width="13"
+                                       Height="4.5"
+                                       RadiusX="2.25"
+                                       RadiusY="2.25"
+                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                       StrokeThickness="1.25" />
+                            <Ellipse Canvas.Left="10.25"
+                                     Canvas.Top="2.5"
+                                     Width="2.5"
+                                     Height="2.5"
+                                     Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                            <Rectangle Canvas.Left="1.5"
+                                       Canvas.Top="8"
+                                       Width="13"
+                                       Height="4.5"
+                                       RadiusX="2.25"
+                                       RadiusY="2.25"
+                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                       StrokeThickness="1.25" />
+                            <Ellipse Canvas.Left="3.25"
+                                     Canvas.Top="9"
+                                     Width="2.5"
+                                     Height="2.5"
+                                     Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                        </Canvas>
+                    </Viewbox>
+                </Button>
+
+                <Button Margin="0"
+                        Padding="10,0"
+                        Style="{StaticResource StatusButtonStyle}"
+                        ToolTip="Date and Time">
+                    <TextBlock x:Name="DateTimeText"
+                               FontSize="13"
+                               FontWeight="Medium"
+                               Typography.NumeralAlignment="Tabular"
+                               Text="Wed Dec 30 1:40 PM" />
+                </Button>
+            </StackPanel>
+
+            <Popup x:Name="ControlCenterPopup"
+                   Placement="Custom"
+                   PlacementTarget="{Binding ElementName=ControlCenterButton}"
+                   AllowsTransparency="True"
+                   StaysOpen="False"
+                   PopupAnimation="Fade"
+                   Closed="ControlCenterPopup_Closed">
+                <Border Width="344"
+                        Padding="12"
+                        Background="{DynamicResource ControlCenterPanelBrush}"
+                        BorderBrush="{DynamicResource ControlCenterPanelBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="20">
+                    <Border.Effect>
+                        <DropShadowEffect Color="{DynamicResource ControlCenterShadowColor}"
+                                          BlurRadius="36"
+                                          ShadowDepth="16"
+                                          Direction="90"
+                                          Opacity="{DynamicResource ControlCenterShadowOpacity}"
+                                          RenderingBias="Performance" />
+                    </Border.Effect>
+                    <StackPanel>
+                        <Grid Margin="0,0,0,9">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0"
+                                    Margin="0,0,4.5,0"
+                                    Padding="10"
+                                    Background="{DynamicResource ControlCenterCardBrush}"
+                                    BorderBrush="{DynamicResource ControlCenterBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="14">
+                                <StackPanel>
+                                    <Button x:Name="WifiControlButton"
+                                            Height="34"
+                                            Padding="0"
+                                            HorizontalContentAlignment="Stretch"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Foreground="{DynamicResource ControlCenterForegroundBrush}"
+                                            Click="WifiControlButton_Click">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="36" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border x:Name="WifiStateIcon"
+                                                    Width="28"
+                                                    Height="28"
+                                                    CornerRadius="14"
+                                                    Background="{DynamicResource ControlCenterAccentBrush}"
+                                                    VerticalAlignment="Center">
+                                                <Viewbox Width="14" Height="14" Stretch="Uniform">
+                                                    <Canvas Width="16" Height="14">
+                                                        <Path Data="M1.5,4.7 C5.1,1.6 10.9,1.6 14.5,4.7 M3.9,7.3 C6.2,5.3 9.8,5.3 12.1,7.3 M6.3,9.9 C7.3,9.1 8.7,9.1 9.7,9.9"
+                                                              Stroke="White"
+                                                              StrokeThickness="1.5"
+                                                              StrokeStartLineCap="Round"
+                                                              StrokeEndLineCap="Round" />
+                                                        <Ellipse Canvas.Left="6.9" Canvas.Top="10.9" Width="2.2" Height="2.2" Fill="White" />
+                                                    </Canvas>
+                                                </Viewbox>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Wi-Fi" FontSize="12" FontWeight="SemiBold" />
+                                                <TextBlock x:Name="WifiStatusText"
+                                                           Text="Checking..."
+                                                           FontSize="10"
+                                                           Foreground="{DynamicResource ControlCenterSecondaryBrush}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                    <Button x:Name="BluetoothToggle"
+                                            Tag="On"
+                                            Height="34"
+                                            Padding="0"
+                                            HorizontalContentAlignment="Stretch"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Foreground="{DynamicResource ControlCenterForegroundBrush}"
+                                            Click="DemoToggle_Click">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="36" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border x:Name="BluetoothStateIcon"
+                                                    Width="28"
+                                                    Height="28"
+                                                    CornerRadius="14"
+                                                    Background="{DynamicResource ControlCenterAccentBrush}"
+                                                    VerticalAlignment="Center">
+                                                <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                                    <Path Data="M5,4.5 L11.5,11 L8,14 L8,2 L11.5,5 L5,11.5"
+                                                          Stroke="White"
+                                                          StrokeThickness="1.5"
+                                                          StrokeStartLineCap="Round"
+                                                          StrokeEndLineCap="Round"
+                                                          StrokeLineJoin="Round" />
+                                                </Viewbox>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Bluetooth" FontSize="12" FontWeight="SemiBold" />
+                                                <TextBlock x:Name="BluetoothStateText"
+                                                           Text="On"
+                                                           FontSize="10"
+                                                           Foreground="{DynamicResource ControlCenterSecondaryBrush}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                    <Button x:Name="NearbyToggle"
+                                            Tag="Off"
+                                            Height="34"
+                                            Padding="0"
+                                            HorizontalContentAlignment="Stretch"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Foreground="{DynamicResource ControlCenterForegroundBrush}"
+                                            Click="DemoToggle_Click">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="36" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border x:Name="NearbyStateIcon"
+                                                    Width="28"
+                                                    Height="28"
+                                                    CornerRadius="14"
+                                                    Background="{DynamicResource ControlCenterOffPillBrush}"
+                                                    VerticalAlignment="Center">
+                                                <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                                    <Path Data="M4.5,11.5 L11.5,4.5 M11.5,4.5 H6.5 M11.5,4.5 V9.5"
+                                                          Stroke="{DynamicResource ControlCenterForegroundBrush}"
+                                                          StrokeThickness="1.45"
+                                                          StrokeStartLineCap="Round"
+                                                          StrokeEndLineCap="Round"
+                                                          StrokeLineJoin="Round" />
+                                                </Viewbox>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Nearby sharing" FontSize="12" FontWeight="SemiBold" />
+                                                <TextBlock x:Name="NearbyStateText"
+                                                           Text="Off"
+                                                           FontSize="10"
+                                                           Foreground="{DynamicResource ControlCenterSecondaryBrush}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="4.5,0,0,0">
+                                <Button x:Name="FocusToggle"
+                                        Tag="Off"
+                                        Height="60"
+                                        Margin="0,0,0,9"
+                                        Style="{StaticResource ControlActionStyle}"
+                                        Click="DemoToggle_Click">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="36" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border x:Name="FocusStateIcon"
+                                                Width="28"
+                                                Height="28"
+                                                CornerRadius="14"
+                                                Background="{DynamicResource ControlCenterOffPillBrush}">
+                                            <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                                <Path Data="M12.5,9.8 A4.8,4.8 0 0 1 6.2,3.5 A4.8,4.8 0 1 0 12.5,9.8 Z"
+                                                      Stroke="{DynamicResource ControlCenterForegroundBrush}"
+                                                      StrokeThickness="1.45"
+                                                      StrokeLineJoin="Round" />
+                                            </Viewbox>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="Focus" FontSize="12" FontWeight="SemiBold" />
+                                            <TextBlock x:Name="FocusStateText"
+                                                       Text="Off"
+                                                       FontSize="10"
+                                                       Foreground="{DynamicResource ControlCenterSecondaryBrush}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Button>
+                                <Grid Height="74">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="9" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="NightLightToggle"
+                                            Grid.Column="0"
+                                            Tag="Off"
+                                            Padding="4"
+                                            Style="{StaticResource ControlActionStyle}"
+                                            Click="DemoToggle_Click">
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <Border x:Name="NightLightStateIcon"
+                                                    Width="28"
+                                                    Height="28"
+                                                    Margin="0,0,0,5"
+                                                    CornerRadius="14"
+                                                    Background="{DynamicResource ControlCenterOffPillBrush}">
+                                                <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                                    <Path Data="M8,2 V3.2 M8,12.8 V14 M2,8 H3.2 M12.8,8 H14"
+                                                          Stroke="{DynamicResource ControlCenterForegroundBrush}"
+                                                          StrokeThickness="1.45"
+                                                          StrokeStartLineCap="Round" />
+                                                </Viewbox>
+                                            </Border>
+                                            <TextBlock Text="Night light" FontSize="10" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ProjectToggle"
+                                            Grid.Column="2"
+                                            Tag="Off"
+                                            Padding="4"
+                                            Style="{StaticResource ControlActionStyle}"
+                                            Click="DemoToggle_Click">
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <Border x:Name="ProjectStateIcon"
+                                                    Width="28"
+                                                    Height="28"
+                                                    Margin="0,0,0,5"
+                                                    CornerRadius="14"
+                                                    Background="{DynamicResource ControlCenterOffPillBrush}">
+                                                <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                                    <Path Data="M1.8,3.5 H10.3 V10 H1.8 Z M6.5,6.2 H14.2 V12.5 H6.5 Z"
+                                                          Stroke="{DynamicResource ControlCenterForegroundBrush}"
+                                                          StrokeThickness="1.35" />
+                                                </Viewbox>
+                                            </Border>
+                                            <TextBlock Text="Project" FontSize="10" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <UniformGrid Rows="1" Columns="3" Margin="0,0,0,9">
+                            <Button x:Name="BatterySaverToggle"
+                                    Tag="Off"
+                                    Margin="0,0,4.5,0"
+                                    Style="{StaticResource ControlActionStyle}"
+                                    Click="DemoToggle_Click">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Border x:Name="BatterySaverStateIcon"
+                                            Width="28"
+                                            Height="28"
+                                            Margin="0,0,0,5"
+                                            CornerRadius="14"
+                                            Background="{DynamicResource ControlCenterOffPillBrush}">
+                                        <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                            <Path Data="M2,4.5 H12.5 V11.5 H2 Z M13.8,6.8 V9.2 M7.5,6.2 L6.2,8.2 H8 L6.8,10"
+                                                  Stroke="{DynamicResource ControlCenterForegroundBrush}"
+                                                  StrokeThickness="1.35"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round" />
+                                        </Viewbox>
+                                    </Border>
+                                    <TextBlock Text="Battery saver" FontSize="10" FontWeight="SemiBold" TextAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="AccessibilityToggle"
+                                    Grid.Column="1"
+                                    Tag="Off"
+                                    Margin="2.25,0"
+                                    Style="{StaticResource ControlActionStyle}"
+                                    Click="DemoToggle_Click">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Border x:Name="AccessibilityStateIcon"
+                                            Width="28"
+                                            Height="28"
+                                            Margin="0,0,0,5"
+                                            CornerRadius="14"
+                                            Background="{DynamicResource ControlCenterOffPillBrush}">
+                                        <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                            <Path Data="M8,3.5 A1.3,1.3 0 1 0 8,3.4 M3.5,6.2 H12.5 M8,6.2 V10 M8,10 L5.5,13.5 M8,10 L10.5,13.5"
+                                                  Stroke="{DynamicResource ControlCenterForegroundBrush}"
+                                                  StrokeThickness="1.35"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round" />
+                                        </Viewbox>
+                                    </Border>
+                                    <TextBlock Text="Accessibility" FontSize="10" FontWeight="SemiBold" TextAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="CastToggle"
+                                    Grid.Column="2"
+                                    Tag="Off"
+                                    Margin="4.5,0,0,0"
+                                    Style="{StaticResource ControlActionStyle}"
+                                    Click="DemoToggle_Click">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Border x:Name="CastStateIcon"
+                                            Width="28"
+                                            Height="28"
+                                            Margin="0,0,0,5"
+                                            CornerRadius="14"
+                                            Background="{DynamicResource ControlCenterOffPillBrush}">
+                                        <Viewbox Width="13" Height="13" Stretch="Uniform">
+                                            <Path Data="M2,3 H14 V11.5 H2 Z M5.5,13.5 H10.5"
+                                                  Stroke="{DynamicResource ControlCenterForegroundBrush}"
+                                                  StrokeThickness="1.35"
+                                                  StrokeStartLineCap="Round" />
+                                        </Viewbox>
+                                    </Border>
+                                    <TextBlock Text="Cast" FontSize="10" FontWeight="SemiBold" TextAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </UniformGrid>
+
+                        <Border Margin="0,0,0,9"
+                                Padding="11,9,11,10"
+                                Background="{DynamicResource ControlCenterCardBrush}"
+                                BorderBrush="{DynamicResource ControlCenterBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="14">
+                            <StackPanel>
+                                <TextBlock Text="Display" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,7" />
+                                <Grid Height="22" ClipToBounds="True">
+                                    <Border Background="{DynamicResource ControlCenterTrackBrush}"
+                                            BorderBrush="{DynamicResource ControlCenterBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="11" />
+                                    <Border x:Name="BrightnessFill"
+                                            Width="130"
+                                            HorizontalAlignment="Left"
+                                            Background="White"
+                                            CornerRadius="11" />
+                                    <Slider x:Name="BrightnessSlider"
+                                            Minimum="12"
+                                            Maximum="100"
+                                            Value="78"
+                                            Opacity="0"
+                                            IsMoveToPointEnabled="True"
+                                            Loaded="ControlSlider_Loaded"
+                                            ValueChanged="ControlSlider_ValueChanged" />
+                                    <Path Margin="7,0,0,0"
+                                          Width="12"
+                                          Height="12"
+                                          HorizontalAlignment="Left"
+                                          VerticalAlignment="Center"
+                                          Data="M8,1.8 V3.2 M8,12.8 V14.2 M1.8,8 H3.2 M12.8,8 H14.2 M3.6,3.6 L4.6,4.6 M11.4,11.4 L12.4,12.4 M12.4,3.6 L11.4,4.6 M4.6,11.4 L3.6,12.4 M10.9,8 A2.9,2.9 0 1 1 5.1,8 A2.9,2.9 0 0 1 10.9,8 Z"
+                                          Stroke="{DynamicResource ControlCenterSecondaryBrush}"
+                                          StrokeThickness="1.2"
+                                          IsHitTestVisible="False" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Margin="0,0,0,9"
+                                Padding="11,9,11,10"
+                                Background="{DynamicResource ControlCenterCardBrush}"
+                                BorderBrush="{DynamicResource ControlCenterBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="14">
+                            <StackPanel>
+                                <TextBlock Text="Sound" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,7" />
+                                <Grid Height="24">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="24" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Grid.Column="0" Height="22" ClipToBounds="True">
+                                        <Border Background="{DynamicResource ControlCenterTrackBrush}"
+                                                BorderBrush="{DynamicResource ControlCenterBorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="11" />
+                                        <Border x:Name="VolumeFill"
+                                                Width="110"
+                                                HorizontalAlignment="Left"
+                                                Background="White"
+                                                CornerRadius="11" />
+                                        <Slider x:Name="VolumeSlider"
+                                                Minimum="12"
+                                                Maximum="100"
+                                                Value="64"
+                                                Opacity="0"
+                                                IsMoveToPointEnabled="True"
+                                                Loaded="ControlSlider_Loaded"
+                                                ValueChanged="ControlSlider_ValueChanged" />
+                                        <Path Margin="7,0,0,0"
+                                              Width="13"
+                                              Height="12"
+                                              HorizontalAlignment="Left"
+                                              VerticalAlignment="Center"
+                                              Data="M2.5,6.2 H5.1 L8.5,3.3 V12.7 L5.1,9.8 H2.5 Z M11,5.6 C11.75,6.25 12.2,7.08 12.2,8 C12.2,8.92 11.75,9.75 11,10.4"
+                                              Stroke="{DynamicResource ControlCenterSecondaryBrush}"
+                                              StrokeThickness="1.2"
+                                              IsHitTestVisible="False" />
+                                    </Grid>
+                                    <Button Grid.Column="2"
+                                            Width="24"
+                                            Height="24"
+                                            Padding="0"
+                                            Background="{DynamicResource ControlCenterOffPillBrush}"
+                                            BorderThickness="0"
+                                            Foreground="{DynamicResource ControlCenterForegroundBrush}"
+                                            ToolTip="Audio output">
+                                        <Path Data="M3,10.5 V8 A5,5 0 0 1 13,8 V10.5 M2.2,9.5 H4.8 V13.5 H2.2 Z M11.2,9.5 H13.8 V13.5 H11.2 Z"
+                                              Stroke="{DynamicResource ControlCenterForegroundBrush}"
+                                              StrokeThickness="1.2"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round" />
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Padding="10,8"
+                                Background="{DynamicResource ControlCenterCardBrush}"
+                                BorderBrush="{DynamicResource ControlCenterBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="32" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="58" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="32"
+                                        Height="32"
+                                        CornerRadius="8"
+                                        Background="#FF6D62D6"
+                                        VerticalAlignment="Center">
+                                    <Viewbox Width="15" Height="15" Stretch="Uniform">
+                                        <Path Data="M9,17.5 V6.5 L19,4.5 V15.5 M7,19.8 A2.3,2.3 0 1 0 7,15.2 A2.3,2.3 0 0 0 7,19.8 M17,17.8 A2.3,2.3 0 1 0 17,13.2 A2.3,2.3 0 0 0 17,17.8"
+                                              Stroke="White"
+                                              StrokeThickness="1.8"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              StrokeLineJoin="Round" />
+                                    </Viewbox>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="MediaTitleText" Text="Lo-Fi Focus" FontSize="12" FontWeight="SemiBold" />
+                                    <TextBlock Text="Desktop Player"
+                                               FontSize="10"
+                                               Foreground="{DynamicResource ControlCenterSecondaryBrush}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2"
+                                            Orientation="Horizontal"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center">
+                                    <Button x:Name="MediaPlayButton"
+                                            Width="26"
+                                            Height="26"
+                                            Padding="0"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Foreground="{DynamicResource ControlCenterForegroundBrush}"
+                                            ToolTip="Play"
+                                            Click="MediaPlayButton_Click">
+                                        <Path x:Name="MediaPlayGlyph"
+                                              Data="M4.5,3.2 L12.5,8 L4.5,12.8 Z"
+                                              Fill="{DynamicResource ControlCenterForegroundBrush}" />
+                                    </Button>
+                                    <Button Width="26"
+                                            Height="26"
+                                            Padding="0"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Foreground="{DynamicResource ControlCenterForegroundBrush}"
+                                            ToolTip="Next"
+                                            Click="MediaNextButton_Click">
+                                        <Path Data="M3,3.5 L9.5,8 L3,12.5 Z M10.5,3.5 H12.5 V12.5 H10.5 Z"
+                                              Fill="{DynamicResource ControlCenterForegroundBrush}" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Popup>
+        </Grid>
+    </Border>
+</Window>
